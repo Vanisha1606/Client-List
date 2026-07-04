@@ -54,20 +54,20 @@ ion-text {
   --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   font-family: var(--ion-font-family);
   /** primary **/
-  --ion-color-primary: #4f46e5;
-  --ion-color-primary-rgb: 79, 70, 229;
+  --ion-color-primary: #7788dd;
+  --ion-color-primary-rgb: 119, 136, 221;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #4338ca;
-  --ion-color-primary-tint: #6366f1;
+  --ion-color-primary-shade: #6a7bc7;
+  --ion-color-primary-tint: #8a9be3;
 
   /** secondary **/
-  --ion-color-secondary: #f5f3ff;
-  --ion-color-secondary-rgb: 245, 243, 255;
-  --ion-color-secondary-contrast: #4338ca;
-  --ion-color-secondary-contrast-rgb: 67, 56, 202;
-  --ion-color-secondary-shade: #e0e7ff;
-  --ion-color-secondary-tint: #ffffff;
+  --ion-color-secondary: #e6e6fa;
+  --ion-color-secondary-rgb: 230, 230, 250;
+  --ion-color-secondary-contrast: #5566aa;
+  --ion-color-secondary-contrast-rgb: 85, 102, 170;
+  --ion-color-secondary-shade: #d0d0e8;
+  --ion-color-secondary-tint: #f5f5ff;
 
   /** tertiary **/
   --ion-color-tertiary: #64748b;

@@ -3,16 +3,16 @@
   "price": {
     "USD": 0
   },
-  "name": "Account Balance (Mobile)",
-  "type": "account-balance",
+  "name": "ClientList (Mobile)",
+  "type": "client-list",
   "device": "mobile",
-  "description": "A multi-account ledger optimized for mobile screens to track and reconcile balances.",
+  "description": "A client contact list optimized for mobile screens with Address, Phone, Email, and Fax sheets.",
   "id": 100001,
   "image": "",
   "hashtags": [
-    "account",
-    "balance",
-    "finance",
+    "client",
+    "list",
+    "contacts",
     "mobile"
   ]
 }

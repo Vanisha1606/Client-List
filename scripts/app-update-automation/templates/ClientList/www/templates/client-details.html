@@ -1,0 +1,70 @@
+<!--
+ This template loads for the 'tab.friend-detail' state (app.js)
+ 'friend' is a $scope variable created in the FriendsCtrl controller (controllers.js)
+ The FriendsCtrl pulls data from the Friends service (service.js)
+ The Friends service returns an array of friend data
+ -->
+<ion-view view-title="{{fileName}}">
+    <ion-content class="padding">
+         <ion-scroll zooming="true" direction="xy" style="width: 1000px; height: 900px">
+ 
+
+            <div style="width: 3000px; height: 1000px">
+
+            <table class="clientTable">
+                <tr ng-if="!template.log">
+                    <td>First Name</td>
+                    <td>Last Name</td>
+                    <td>Company</td>
+                    <td>Address</td>
+                    <td>City, State and Zip</td>
+                    <td>Postal Code</td>
+                    <td>Work Phone</td>
+                    <td>Home Phone</td>
+                    <td>Mobile Phone</td>
+                    <td>Primary Email</td>
+                    <td>Secondary Email</td>
+                    <td>Home Fax</td>
+                    <td>Office Fax</td>
+                </tr>
+                <tr ng-repeat="client in clients"  ng-if="!template.log">
+                    <td>{{ client.fname }}</td>
+                    <td>{{ client.lname }}</td>
+                    <td>{{ client.company  }}</td>
+                    <td>{{ client.address  }}</td>
+                    <td>{{ client.city  }}</td>
+                    <td>{{ client.code  }}</td>
+                    <td>{{ client.wphone  }}</td>
+                    <td>{{ client.hphone  }}</td>
+                    <td>{{ client.mphone  }}</td>
+                    <td>{{ client.pemail  }}</td>
+                    <td>{{ client.semail  }}</td>
+                    <td>{{ client.hfax }}</td>
+                    <td>{{ client.ofax  }}</td>
+                    
+                </tr>
+                <tr ng-if="template.log">
+                    <td>Name</td>
+                    <td>Address</td>
+                    <td>City</td>
+                    <td>Phone</td>
+                    <td>Amount</td>
+                    <td>Called</td>
+                </tr>
+                <tr ng-repeat="client in clients"  ng-if="template.log">
+                    <td>{{ client.name }}</td>
+                    <td>{{ client.address  }}</td>
+                    <td>{{ client.city  }}</td>
+                    <td>{{ client.phone  }}</td>
+                    <td>{{ client.amount }}</td>
+                    <td>{{ client.called  }}</td>
+                    
+                </tr>
+            </table>
+            </div>
+
+            </ion-scroll>
+
+            
+    </ion-content>
+</ion-view>

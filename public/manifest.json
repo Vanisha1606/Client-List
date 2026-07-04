@@ -1,6 +1,6 @@
 {
-  "short_name": "Account Balance",
-  "name": "Account Balance",
+  "short_name": "ClientList",
+  "name": "ClientList",
   "icons": [
     {
       "src": "favicon.png",
@@ -41,6 +41,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#4f46e5",
-  "background_color": "#4f46e5"
+  "theme_color": "#7788dd",
+  "background_color": "#7788dd"
 }

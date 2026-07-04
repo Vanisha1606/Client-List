@@ -62,8 +62,8 @@ const OnboardingPage: React.FC = () => {
                                 >
                                     <WelcomeIcon color="var(--ion-color-primary)" size={40} />
                                 </div>
-                                 <h1 className="step-title">Welcome to Account Balance</h1>
-                                <p className="step-subtitle">Keep track of your personal and business transactions, deposits, withdrawals, and account balances.</p>
+                                 <h1 className="step-title">Welcome to ClientList</h1>
+                                <p className="step-subtitle">Organize and manage your client contacts, addresses, phone numbers, emails, and business details.</p>
                             </div>
 
                             {/* Step Content */}
@@ -72,11 +72,11 @@ const OnboardingPage: React.FC = () => {
                                     <div className="welcome-features">
                                         <div className="feature-item">
                                             <IonIcon icon={checkmarkCircle} color="success" />
-                                            <span>Track personal and business deposits, withdrawals, and transactions</span>
+                                            <span>Maintain client lists with names, companies, addresses, and contact details</span>
                                         </div>
                                         <div className="feature-item">
                                             <IonIcon icon={checkmarkCircle} color="success" />
-                                            <span>Reconcile accounts and maintain a running account balance</span>
+                                            <span>Switch between Address, Phone, Email, and Fax views for each client</span>
                                         </div>
                                         <div className="feature-item">
                                             <IonIcon icon={checkmarkCircle} color="success" />

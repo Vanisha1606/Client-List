@@ -1,14 +1,16 @@
 {
   "baseUrl": "http://localhost:3000",
-  "saveFileNameA": "Cash Receipt A",
-  "saveFileNameB": "Cash Receipt B",
+  "saveFileNameA": "Client List A",
+  "saveFileNameB": "Client List B",
   "onboardingButtonText": "Get Started",
-  "savedFilesPageTitle": "My Saved Receipts",
+  "savedFilesPageTitle": "My Saved Client Lists",
   "settingsPageTitle": "App Settings",
   "saveFileDialogTitle": "Save File",
-  "editCellMobile": "B3",
-  "editCellTablet": "B3",
-  "editValue": "$25.00",
-  "maxTabsMobile": 2,
-  "maxTabsTablet": 2
+  "editCellMobile": "C5",
+  "editCellTablet": "C5",
+  "editValue": "Acme Corp",
+  "maxTabsMobile": null,
+  "maxTabsTablet": null,
+  "targetScreenshotCount": 10,
+  "appStoreDevices": ["iphone65", "ipad13"]
 }

@@ -3,16 +3,16 @@
   "price": {
     "USD": 0
   },
-  "name": "Account Balance (Tablet)",
-  "type": "account-balance",
+  "name": "ClientList (Tablet)",
+  "type": "client-list",
   "device": "tablet",
-  "description": "A comprehensive account balance tracker optimized for tablet and desktop layouts with multiple sheets.",
+  "description": "A comprehensive client list tracker optimized for tablet and desktop layouts with multiple contact sheets.",
   "id": 100002,
   "image": "",
   "hashtags": [
-    "account",
-    "balance",
-    "finance",
+    "client",
+    "list",
+    "contacts",
     "tablet"
   ]
 }

@@ -51,33 +51,77 @@ const devices = {
 
 // Target running instance of the app (default to local Vite dev server)
 const baseUrl = process.env.APP_URL || config.baseUrl || 'http://localhost:3000';
+const targetScreenshotCount = config.targetScreenshotCount || 10;
 
 // Helper to slugify filenames for URL matching (matches how React/Ionic routes files)
 function getFileSlug(filename) {
   return filename.replace(/\s+/g, '-');
 }
 
+function getDevicesToCapture(args) {
+  const deviceKeys = args.filter(arg => arg !== '--headed' && arg !== '-h' && devices[arg]);
+  const devicesToCapture = {};
+
+  if (deviceKeys.length > 0) {
+    for (const key of deviceKeys) {
+      devicesToCapture[key] = devices[key];
+    }
+    return devicesToCapture;
+  }
+
+  const configuredDevices = config.appStoreDevices || Object.keys(devices);
+  for (const key of configuredDevices) {
+    if (devices[key]) {
+      devicesToCapture[key] = devices[key];
+    }
+  }
+
+  if (Object.keys(devicesToCapture).length === 0) {
+    Object.assign(devicesToCapture, devices);
+  }
+
+  return devicesToCapture;
+}
+
+function writeNumberedScreenshot(screenshotsDir, index, suffix, page) {
+  const padded = String(index).padStart(2, '0');
+  const filename = `${padded}_${suffix}.png`;
+  return page.screenshot({ path: path.join(screenshotsDir, filename) });
+}
+
+function copyAppStoreScreenshots(deviceKey, dev, screenshotsDir) {
+  const storeLabel = deviceKey.startsWith('ipad') ? 'ipad' : 'iphone';
+  const outputDir = path.join(__dirname, 'screenshots', 'app-store', storeLabel);
+  if (fs.existsSync(outputDir)) {
+    fs.rmSync(outputDir, { recursive: true, force: true });
+  }
+  fs.mkdirSync(outputDir, { recursive: true });
+
+  const files = fs.readdirSync(screenshotsDir)
+    .filter(file => file.endsWith('.png'))
+    .sort();
+
+  files.forEach((file, index) => {
+    const targetName = `${String(index + 1).padStart(2, '0')}.png`;
+    fs.copyFileSync(path.join(screenshotsDir, file), path.join(outputDir, targetName));
+  });
+
+  const width = dev.width * dev.scale;
+  const height = dev.height * dev.scale;
+  console.log(`- App Store folder: screenshots/app-store/${storeLabel}/ (${files.length} files, ${width}x${height}px)`);
+}
+
 async function run() {
   // Parse CLI arguments
   const args = process.argv.slice(2);
   const headed = args.includes('--headed') || args.includes('-h');
-
-  // Find if a specific device key was passed
-  const targetDeviceKey = args.find(arg => arg !== '--headed' && arg !== '-h' && devices[arg]);
-
-  const devicesToCapture = {};
-  if (targetDeviceKey) {
-    devicesToCapture[targetDeviceKey] = devices[targetDeviceKey];
-  } else {
-    Object.assign(devicesToCapture, devices);
-  }
+  const devicesToCapture = getDevicesToCapture(args);
 
   console.log(`Starting App Store screenshot capture...`);
   console.log(`Target App URL: ${baseUrl}`);
   console.log(`Mode: ${headed ? 'Headed (Visible Browser)' : 'Headless'}`);
-  if (targetDeviceKey) {
-    console.log(`Filtering for single device: ${targetDeviceKey}`);
-  }
+  console.log(`Devices: ${Object.keys(devicesToCapture).join(', ')}`);
+  console.log(`Target screenshots per device: ${targetScreenshotCount}`);
 
   const nameA = config.saveFileNameA || 'Rent Receipt A';
   const nameB = config.saveFileNameB || 'Rent Receipt B';
@@ -155,6 +199,8 @@ async function run() {
       }
       fs.mkdirSync(screenshotsDir, { recursive: true });
 
+      let shotIndex = 1;
+
       // Step 1: Open app and clear state to start from onboarding
       console.log(`- Loading app welcome screen...`);
       await page.goto(baseUrl);
@@ -167,9 +213,9 @@ async function run() {
       // Step 2: Capture Welcome Screen
       await page.waitForSelector('.step-title', { state: 'visible', timeout: 10000 });
       console.log(`- Waiting for welcome transitions to complete...`);
-      await page.waitForTimeout(2500); // Wait for slide-in/fade-in animations to settle completely
-      console.log(`- Capturing welcome screen...`);
-      await page.screenshot({ path: path.join(screenshotsDir, '1_welcome.png') });
+      await page.waitForTimeout(2500);
+      console.log(`- [${shotIndex}/${targetScreenshotCount}] Capturing welcome screen...`);
+      await writeNumberedScreenshot(screenshotsDir, shotIndex++, 'welcome', page);
 
       // Step 3: Complete Onboarding & Go to Home page
       console.log(`- Completing onboarding...`);
@@ -177,12 +223,11 @@ async function run() {
       await startBtn.click();
       await page.waitForURL('**/app/tabs/home/**', { timeout: 15000 });
 
-      // Wait for the main editor/spreadsheet layout to render
       console.log(`- Loading template editor...`);
       await page.waitForSelector('.footer-type-btn', { state: 'visible', timeout: 15000 });
-      await page.waitForTimeout(2000); // Let UI settle
+      await page.waitForTimeout(2000);
 
-      // Step 4: Capture available template tabs
+      // Step 4: Capture all template tabs (Address, Phone, Email, Fax)
       console.log(`- Detecting template tabs...`);
       const tabButtons = page.locator('.footer-type-btn');
       let tabCount = await tabButtons.count();
@@ -195,33 +240,29 @@ async function run() {
       }
 
       for (let i = 0; i < tabCount; i++) {
+        if (shotIndex > targetScreenshotCount) break;
         const tabButton = tabButtons.nth(i);
         const tabName = (await tabButton.innerText()).trim().replace(/[^a-zA-Z0-9-_]/g, '_');
-        console.log(`  - Clicking tab ${i + 1}/${tabCount}: "${tabName}"...`);
+        console.log(`  - [${shotIndex}/${targetScreenshotCount}] Clicking tab ${i + 1}/${tabCount}: "${tabName}"...`);
         await tabButton.click();
-        await page.waitForTimeout(2000); // Allow spreadsheet recalculation and rendering
-        await page.screenshot({ path: path.join(screenshotsDir, `2_template_tab_${i + 1}_${tabName}.png`) });
+        await page.waitForTimeout(2000);
+        await writeNumberedScreenshot(screenshotsDir, shotIndex++, `tab_${tabName}`, page);
       }
 
-      // Step 5: Save multiple files
+      // Step 5: Open export menu (Email / PDF / CSV)
+      if (shotIndex <= targetScreenshotCount) {
+        console.log(`- [${shotIndex}/${targetScreenshotCount}] Opening export menu...`);
+        const toolbarIcons = page.locator('.invoice-toolbar ion-buttons[slot="end"] > div');
+        await toolbarIcons.nth(1).click();
+        await page.waitForSelector('ion-action-sheet', { state: 'visible', timeout: 5000 });
+        await page.waitForTimeout(1000);
+        await writeNumberedScreenshot(screenshotsDir, shotIndex++, 'export_menu', page);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(500);
+      }
+
+      // Step 6: Save sample file A
       console.log(`- Saving sample file A ("${nameA}")...`);
-      await page.click('#actions-trigger');
-      await page.waitForSelector('ion-popover:visible ion-item:has-text("New")', { state: 'visible', timeout: 5000 });
-      await page.click('ion-popover:visible ion-item:has-text("New")');
-      await page.waitForURL('**/app/tabs/home/new-template-**', { timeout: 10000 });
-      await page.waitForSelector('.footer-type-btn', { state: 'visible', timeout: 10000 });
-      await page.waitForTimeout(2000); // Allow layout initialization
-
-      // Trigger Save As
-      await page.click('div[title="Save"]');
-      const alertA = page.locator('ion-alert:visible').filter({ hasText: config.saveFileDialogTitle || 'Save File' });
-      await handleSaveAlert(alertA, nameA);
-
-      await page.waitForURL(`**/app/tabs/home/${slugA}**`, { timeout: 15000 });
-      await page.waitForSelector('.footer-type-btn', { state: 'visible', timeout: 10000 });
-      await page.waitForTimeout(1000);
-
-      console.log(`- Saving sample file B ("${nameB}")...`);
       await page.click('#actions-trigger');
       await page.waitForSelector('ion-popover:visible ion-item:has-text("New")', { state: 'visible', timeout: 5000 });
       await page.click('ion-popover:visible ion-item:has-text("New")');
@@ -229,16 +270,20 @@ async function run() {
       await page.waitForSelector('.footer-type-btn', { state: 'visible', timeout: 10000 });
       await page.waitForTimeout(2000);
 
-      // Trigger Save As
       await page.click('div[title="Save"]');
-      const alertB = page.locator('ion-alert:visible').filter({ hasText: config.saveFileDialogTitle || 'Save File' });
-      await handleSaveAlert(alertB, nameB);
+      const alertA = page.locator('ion-alert:visible').filter({ hasText: config.saveFileDialogTitle || 'Save File' });
+      await handleSaveAlert(alertA, nameA);
 
-      await page.waitForURL(`**/app/tabs/home/${slugB}**`, { timeout: 15000 });
+      await page.waitForURL(`**/app/tabs/home/${slugA}**`, { timeout: 15000 });
       await page.waitForSelector('.footer-type-btn', { state: 'visible', timeout: 10000 });
-      await page.waitForTimeout(2500);
+      await page.waitForTimeout(1500);
 
-      // Step 5.5: Click editable cell to open and capture Cell Edit Modal
+      if (shotIndex <= targetScreenshotCount) {
+        console.log(`- [${shotIndex}/${targetScreenshotCount}] Capturing saved client list...`);
+        await writeNumberedScreenshot(screenshotsDir, shotIndex++, 'saved_client_list', page);
+      }
+
+      // Step 7: Cell edit modal
       console.log(`- Ensuring cell click listener is bound...`);
       await page.evaluate(() => {
         if (typeof window.setupMouseListener === 'function') {
@@ -246,7 +291,7 @@ async function run() {
         }
       });
 
-      const targetCellCoord = isTablet ? (config.editCellTablet || 'D5') : (config.editCellMobile || 'D5');
+      const targetCellCoord = isTablet ? (config.editCellTablet || 'C5') : (config.editCellMobile || 'C5');
       console.log(`- Finding cell ${targetCellCoord} coordinate...`);
       const cellCoords = await page.evaluate((coord) => {
         const control = window.SocialCalc.GetCurrentWorkBookControl();
@@ -256,20 +301,10 @@ async function run() {
         }
         const editor = control.workbook.spreadsheet.editor;
 
-        // Print spreadsheet state
         const activeSheet = editor.workingvalues.currentsheet;
-        const isCellEditable = window.SocialCalc.Callbacks.IsCellEditable
-          ? window.SocialCalc.Callbacks.IsCellEditable(editor)
-          : 'no callback';
-        console.log(`DEBUG: ${coord} click info - activeSheet=${activeSheet}, isEditable=${isCellEditable}`);
-
-        // Find a valid editable cell for the current sheet if the requested coord is not editable
         let cellToUse = coord;
         const sheetPrefix = activeSheet + '!';
         if (window.SocialCalc.EditableCells && window.SocialCalc.EditableCells.cells) {
-          console.log(`DEBUG: EditableCells.allow=${window.SocialCalc.EditableCells.allow}, count=${Object.keys(window.SocialCalc.EditableCells.cells).length}`);
-          console.log("DEBUG: EditableCells list:", Object.keys(window.SocialCalc.EditableCells.cells).slice(0, 15).join(', '));
-
           const fullCoord = sheetPrefix + coord;
           if (!window.SocialCalc.EditableCells.cells[fullCoord]) {
             const found = Object.keys(window.SocialCalc.EditableCells.cells).find(c => c.startsWith(sheetPrefix));
@@ -278,8 +313,6 @@ async function run() {
               console.log(`DEBUG: Requested coord ${coord} is not editable. Dynamically selected editable cell: ${cellToUse}`);
             }
           }
-        } else {
-          console.log("DEBUG: window.SocialCalc.EditableCells is undefined");
         }
 
         const cr = window.SocialCalc.coordToCr(cellToUse);
@@ -311,35 +344,61 @@ async function run() {
             }
           });
           window.dispatchEvent(event);
-        }, { coord: resolvedFallbackCoord, val: config.editValue || '$25.00' });
+        }, { coord: resolvedFallbackCoord, val: config.editValue || 'Acme Corp' });
       }
 
       await page.waitForSelector('.cell-edit-title', { state: 'visible', timeout: 5000 });
-      await page.waitForTimeout(1000); // Allow modal animation to settle
-      console.log(`- Capturing cell edit modal...`);
-      await page.screenshot({ path: path.join(screenshotsDir, '3_edit_modal.png') });
+      await page.waitForTimeout(1000);
+      if (shotIndex <= targetScreenshotCount) {
+        console.log(`- [${shotIndex}/${targetScreenshotCount}] Capturing cell edit modal...`);
+        await writeNumberedScreenshot(screenshotsDir, shotIndex++, 'edit_modal', page);
+      }
 
-      // Close the cell edit modal
       console.log(`- Closing cell edit modal...`);
       await page.click('.cell-edit-close-btn');
       await page.waitForSelector('.cell-edit-title', { state: 'hidden', timeout: 5000 });
       await page.waitForTimeout(500);
 
-      // Step 6: Go to Files Page & Capture
-      console.log(`- Navigating to Files page...`);
-      await page.click('ion-tab-button[tab="files"]');
-      await page.waitForSelector(`ion-title:has-text("${config.savedFilesPageTitle || 'My Saved Receipts'}")`, { state: 'visible', timeout: 10000 });
-      await page.waitForTimeout(1500); // Wait for transition animation
-      await page.screenshot({ path: path.join(screenshotsDir, '4_files_page.png') });
+      // Save second file for richer files page
+      console.log(`- Saving sample file B ("${nameB}")...`);
+      await page.click('#actions-trigger');
+      await page.waitForSelector('ion-popover:visible ion-item:has-text("New")', { state: 'visible', timeout: 5000 });
+      await page.click('ion-popover:visible ion-item:has-text("New")');
+      await page.waitForURL('**/app/tabs/home/new-template-**', { timeout: 10000 });
+      await page.waitForSelector('.footer-type-btn', { state: 'visible', timeout: 10000 });
+      await page.waitForTimeout(1500);
 
-      // Step 7: Go to Settings Page & Capture
-      console.log(`- Navigating to Settings page...`);
-      await page.click('ion-tab-button[tab="settings"]');
-      await page.waitForSelector(`ion-title:has-text("${config.settingsPageTitle || 'App Settings'}")`, { state: 'visible', timeout: 10000 });
-      await page.waitForTimeout(1500); // Wait for transition animation
-      await page.screenshot({ path: path.join(screenshotsDir, '5_settings_page.png') });
+      await page.click('div[title="Save"]');
+      const alertB = page.locator('ion-alert:visible').filter({ hasText: config.saveFileDialogTitle || 'Save File' });
+      await handleSaveAlert(alertB, nameB);
+      await page.waitForURL(`**/app/tabs/home/${slugB}**`, { timeout: 15000 });
+      await page.waitForTimeout(1000);
 
-      console.log(`- Successfully captured screenshots for device: ${key}.`);
+      // Step 8: Files page
+      if (shotIndex <= targetScreenshotCount) {
+        console.log(`- [${shotIndex}/${targetScreenshotCount}] Navigating to Files page...`);
+        await page.goto(`${baseUrl}/app/tabs/files`);
+        await page.waitForSelector(`ion-title:has-text("${config.savedFilesPageTitle || 'My Saved Client Lists'}")`, { state: 'visible', timeout: 10000 });
+        await page.waitForTimeout(1500);
+        await writeNumberedScreenshot(screenshotsDir, shotIndex++, 'files_page', page);
+      }
+
+      // Step 9: Settings page
+      if (shotIndex <= targetScreenshotCount) {
+        console.log(`- [${shotIndex}/${targetScreenshotCount}] Navigating to Settings page...`);
+        await page.goto(`${baseUrl}/app/tabs/settings`);
+        await page.waitForSelector(`ion-title:has-text("${config.settingsPageTitle || 'App Settings'}")`, { state: 'visible', timeout: 10000 });
+        await page.waitForTimeout(1500);
+        await writeNumberedScreenshot(screenshotsDir, shotIndex++, 'settings_page', page);
+      }
+
+      const capturedCount = fs.readdirSync(screenshotsDir).filter(file => file.endsWith('.png')).length;
+      if (capturedCount < targetScreenshotCount) {
+        console.warn(`⚠️ Captured ${capturedCount}/${targetScreenshotCount} screenshots for ${key}.`);
+      }
+
+      copyAppStoreScreenshots(key, dev, screenshotsDir);
+      console.log(`- Successfully captured ${capturedCount} screenshots for device: ${key}.`);
       await browser.close();
     } catch (err) {
       console.error(`Error during capture for device ${key}:`, err);

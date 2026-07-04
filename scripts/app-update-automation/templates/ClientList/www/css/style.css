@@ -1,0 +1,150 @@
+/* Empty. Add your own CSS if you like */
+.wide-as-needed {
+    overflow: scroll;
+    white-space: nowrap;
+}
+.span-center{
+    color:#3B24E4;
+    text-align:center;
+    margin: 0 auto;
+    width:100%;
+    display:block;
+    font-size: 120%;
+    padding-top:10px;
+}
+
+
+/* ----------- iPhone  ----------- */
+
+
+/* Portrait */
+@media only screen and (min-device-width: 320px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 2)
+and (orientation: portrait) {
+    .logo {
+        margin: 30px 0px;
+        max-width: 100%;
+    }
+    .img-screen{
+        width:240px;
+    }
+    
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 320px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 2)
+and (orientation: landscape) {
+    .logo {
+        margin: 30px 0px;
+        max-width: 100%;
+    }
+    .img-screen{
+        width:100px;
+    }
+    
+}
+
+
+/* ----------- iPad  ----------- */
+
+
+/* Portrait */
+@media only screen and (min-device-width: 768px) and (max-device-width: 1024px) and (orientation: portrait)
+and (-webkit-min-device-pixel-ratio: 1) {
+    .logo {
+        margin: 30px 0px;
+        max-width: 100%;
+    }
+    .img-screen{
+        width:500px;
+    }
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 768px) and (max-device-width: 1024px) and (orientation: landscape)
+and (-webkit-min-device-pixel-ratio: 1) {
+    .logo {
+        margin: 30px 0px;
+        max-width: 100%;
+    }
+    .img-screen{
+        width:370px;
+    }
+}
+
+
+
+
+body {
+    cursor: url('http://ionicframework.com/img/finger.png'), auto;
+}
+.slider {
+    height: 100%;
+}
+.slider-slide {
+    padding-top: 80px;
+    color: #000;
+    background-color: #fff;
+    text-align: center;
+    
+    font-family: "HelveticaNeue-Light", "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif;
+    font-weight: 300;
+}
+
+#logo {
+    margin: 30px 0px;
+}
+
+#list {
+    width: 170px;
+    margin: 30px auto;
+    font-size: 20px;
+}
+#list ol {
+    margin-top: 30px;
+}
+#list ol li {
+    text-align: left;
+    list-style: decimal;
+    margin: 10px 0px;
+}
+
+.button.ng-hide{
+    display:none;
+}
+
+
+.spinner svg {
+    width: 19% !important;
+    height: 40px !important;
+}
+p {
+    text-align: center;
+    margin-bottom: 40px !important;
+}
+
+.button-custom{
+    background: #dfdfdf !important;
+    
+}
+
+
+table.clientTable ,.clientTable th ,.clientTable td  {
+    border: 1px solid grey;
+    border-collapse: collapse;
+    padding: 5px;
+}
+table.clientTable tr:first-child{
+    background-color: #f1f1f1;
+    font-size:15px;
+    text-align:center;
+}
+
+table.clientTable tr{
+    text-align:center;
+}
+/*table.clientTable tr:nth-child(odd):not(:first-child)	{*/
+/*    background-color: #f1f1f1;*/
+/*}*/
+/*table.clientTable tr:nth-child(even) {*/
+/*    background-color: #ffffff;*/
+/*}*/

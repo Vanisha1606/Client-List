@@ -1,0 +1,19 @@
+<ion-view view-title="Client List">
+    <ion-nav-buttons side="left">
+<!--        <button class="button button-icon icon ion-ios-minus-outline"-->
+<!--            ng-click="data.showDelete = !data.showDelete;"></button>-->
+    </ion-nav-buttons>
+    
+    
+    <ion-content>
+        <ion-refresher on-refresh="doRefresh()"></ion-refresher>
+        <ion-list>
+            <ion-item class="item-remove-animate item-avatar item-icon-right" ng-repeat="file in files track by file.name" type="item-text-wrap" href="#/tab/clientList/{{file.name}}">
+                <h2>{{file.name}}</h2>
+                <i class="icon ion-chevron-right icon-accessory"></i>
+                
+                
+            </ion-item>
+        </ion-list>
+    </ion-content>
+</ion-view>

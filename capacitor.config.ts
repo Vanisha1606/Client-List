@@ -1,8 +1,8 @@
 import { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.tickervalue.AccountBalance",
-  appName: "Account Balance",
+  appId: "com.tickervalue.ClientList",
+  appName: "ClientList",
   webDir: "dist",
   backgroundColor: "#f4f5f8",
   server: {
